@@ -1,0 +1,71 @@
+/* Copied verbatim from /mnt/ssd_7t_1/sykim1106/deep_review/web/css/tokens.css (Deep Review). Do not add page-only values here. */
+/* Design tokens. Values measured from the reference site (see reference/own_rules.txt). */
+:root {
+  --dr-font-sans: "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif;
+  --dr-font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* text */
+  --dr-text-primary: #202124;
+  --dr-text-strong: #1f1f1f;
+  --dr-text-secondary: #3c4043;
+  --dr-text-muted: #5f6368;
+  --dr-text-soft: #444746;
+
+  /* brand */
+  --dr-primary: #1a73e8;
+  --dr-primary-hover: #1557b0;
+  --dr-primary-dark: #174ea6;
+  --dr-primary-container: #e8f0fe;
+  --dr-pill: #0b57d0;
+  --dr-pill-hover: #0842a0;
+
+  /* surfaces */
+  --dr-bg-page: #fff;
+  --dr-bg-surface: #fff;
+  --dr-bg-subtle: #f8fafd;
+  --dr-bg-drop: #f8f9fa;
+  --dr-bg-drop-hover: #f1f3f4;
+  --dr-bg-viewport: #212121;
+
+  /* borders */
+  --dr-border-color: #dadce0;
+  --dr-border-card: #c4c7c5;
+  --dr-border-soft: #e8eaed;
+  --dr-border-strong: #5f6368;
+
+  /* status */
+  --dr-success-bg: #e6f4ea;
+  --dr-success-fg: #137333;
+  --dr-error-bg: #fce8e6;
+  --dr-error-fg: #c5221f;
+  --dr-error-icon: #d93025;
+  --dr-warn-bg: #fef6e0;
+  --dr-warn-fg: #ea6100;
+
+  /* severity (r, g, b so highlights can set their own alpha) */
+  --dr-sev-critical-rgb: 220, 38, 38;
+  --dr-sev-major-rgb: 217, 119, 6;
+  --dr-sev-minor-rgb: 37, 99, 235;
+  --dr-sev-suggestion-rgb: 104, 29, 168;
+  --dr-sev-critical: #dc2626;
+  --dr-sev-major: #d97706;
+  --dr-sev-minor: #2563eb;
+  --dr-sev-suggestion: #681da8;
+
+  /* shape */
+  --dr-radius-card: 14px;
+  --dr-radius-tile: 12px;
+  --dr-radius-drop: 10px;
+  --dr-radius-field: 8px;
+  --dr-radius-pill: 999px;
+  --dr-shadow-card: 0 1px 3px rgba(60, 64, 67, .08);
+  --dr-shadow-feedback: 0 1px 3px rgba(15, 23, 42, .05);
+  --dr-shadow-selected: 0 1px 2px 0 rgba(0, 0, 0, .3), 0 2px 6px 2px rgba(0, 0, 0, .15);
+
+  /* layout */
+  --dr-main-max: 1155px;
+  --dr-main-header-height: 58px;
+  --dr-viewer-header-height: 49px;
+  --dr-pdf-width: 640px;
+  --dr-comment-width: 540px;
+}

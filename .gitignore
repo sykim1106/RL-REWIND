@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+cache/
+tmp/
+logs/
+*.zip
+*.npz
+*.npy
+runs/*/tb/
+deck/diagrams/fonts
+!runs/c_*/tb/

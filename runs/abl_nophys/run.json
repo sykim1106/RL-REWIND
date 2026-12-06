@@ -1,0 +1,66 @@
+{
+ "algo": "ppo",
+ "name": "abl_nophys",
+ "steps": 300000,
+ "n_envs": 256,
+ "seed": 0,
+ "lr": null,
+ "cfg": {
+  "dmax": 150.0,
+  "omax": 600.0,
+  "w_ally": 1.0,
+  "lam_trust": 0.02,
+  "lam_inst": 0.5,
+  "p_instr": 0.5,
+  "instr": "mix",
+  "shaped": true,
+  "physics": false,
+  "lam_wall": 0.0,
+  "opp_rand": true,
+  "risk_obs": true,
+  "grad_seeds": [
+   42
+  ],
+  "grad_inst": true,
+  "greedy_prior": 0.0,
+  "grad_unit": false,
+  "grad_obs": true,
+  "reward_seeds": [
+   42,
+   1
+  ],
+  "inst_norm": "scale",
+  "rew_scale": 10.0,
+  "seed": 0
+ },
+ "pool": "../cache/pool_all.npz",
+ "dev": "/mnt/ssd_7t_1/sykim1106/reinforcement_termproject/workspace/cache/dev.npz",
+ "n_pool_windows": 10400,
+ "K_pool": 4,
+ "lang": {
+  "rally": {
+   "text": "Group up within 700 units of each other before the fight",
+   "model": "anthropic_api:claude-opus-5-5",
+   "hash": "231100d55b820d23b9be31fc547c391bcebc63de"
+  },
+  "range": {
+   "text": "Stay outside the enemy's attack range",
+   "model": "anthropic_api:claude-opus-5-5",
+   "hash": "15856fc52c03a47e754f1d81e5ef6924da40eda9"
+  },
+  "front": {
+   "text": "Keep the tank between our carries and the enemy",
+   "model": "anthropic_api:claude-opus-5-5",
+   "hash": "d4868fcf127b59fc71125e3a5dd83c4bed521578"
+  },
+  "adc_back": {
+   "text": "keep the ADC behind the frontline and stay out of the river",
+   "model": "anthropic_api:claude-opus-5-5",
+   "hash": "26b1c1cd0299f57492204f0dd142f4ec1aaeb8a9"
+  }
+ },
+ "started": "2026-11-30 04:40:24",
+ "finished": "2026-11-30 04:53:39",
+ "train_s": 795.4069156646729,
+ "best_dev_dU": 0.2809836268424988
+}

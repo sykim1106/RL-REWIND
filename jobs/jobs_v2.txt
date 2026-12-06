@@ -1,0 +1,6 @@
+--algo ppo  --name v2_ppo  --steps 1000000 --eval-every 100000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale
+--algo ppo  --name v3_ppo  --steps 1000000 --eval-every 100000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale greedy_prior=1.0
+--algo sac  --name v2_sac  --steps 1000000 --eval-every 100000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale
+--algo td3  --name v2_td3  --steps 1000000 --eval-every 100000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale
+--algo a2c  --name v2_a2c  --steps 1000000 --eval-every 100000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale
+--algo ddpg --name v2_ddpg --steps 1000000 --eval-every 100000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale

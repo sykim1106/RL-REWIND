@@ -1,0 +1,12 @@
+# Course term-project experiments (2026-12-06): same v4 setup, 500k steps, seed 0, full episode logging.
+# A. algorithm comparison
+--algo ppo --name c_ppo --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo sac --name c_sac --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo td3 --name c_td3 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ddpg --name c_ddpg --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo a2c --name c_a2c --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+# B. PPO hyperparameters (base = c_ppo: lr 3e-4, gamma 0.99, net 256x256)
+--algo ppo --name c_ppo_lr1e-4 --lr 1e-4 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name c_ppo_lr1e-3 --lr 1e-3 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name c_ppo_g090 --gamma 0.9 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name c_ppo_net64 --net 64 64 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Top-down orthographic render of the ifplay.gg/alpha 3D terrain (sr.glb, ifplay/viz_3d/assets/sr.glb, served to alpha via
+     viz_dtg2/survey3/r3d). Game (x,z) -> three (x, y, -z) as in alpha's r3d.js; the image covers game x, z in [0, 15000] (top = z 15000).
+     Usage: put a symlink r3d -> /mnt/ssd_7t_1/sykim1106/ifplay/viz_dtg2/survey3/r3d next to this file, serve the folder with
+     python3 -m http.server, then: google-chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader
+     --virtual-time-budget=200000 --dump-dom "http://127.0.0.1:<port>/render_sr_topdown.html?n=4096" and decode the <pre id=png> data URL.
+     Output used: workspace/assets/sr_topdown_4096.png (2026-11-30). Visualisation only; training/evaluation still use the SDF. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./r3d/vendor/three/build/three.module.min.js","three/addons/":"./r3d/vendor/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const N = parseInt(new URLSearchParams(location.search).get('n') || '4096');
+// top-down orthographic view of ifplay alpha's sr.glb: game (x,z) -> three (x, y, -z); image x = game x in [0,15000], image up = game z in [0,15000]
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(1); renderer.setSize(N, N);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0c0a);
+const cam = new THREE.OrthographicCamera(-7500, 7500, 7500, -7500, 1, 100000);
+cam.position.set(7500, 30000, -7500); cam.up.set(0, 0, -1); cam.lookAt(7500, 0, -7500);
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+document.title = 'loading';
+loader.load('r3d/sr.glb', g => {
+  scene.add(g.scene);
+  const box = new THREE.Box3().setFromObject(g.scene);
+  renderer.render(scene, cam);
+  const pre = document.createElement('pre'); pre.id = 'png'; pre.textContent = renderer.domElement.toDataURL('image/png'); document.body.appendChild(pre);
+  document.title = 'done ' + JSON.stringify({min: box.min.toArray().map(Math.round), max: box.max.toArray().map(Math.round)});
+  console.log(document.title);
+}, undefined, e => { document.title = 'error ' + e; console.log(document.title); });
+</script></body></html>

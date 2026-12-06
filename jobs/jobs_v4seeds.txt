@@ -1,0 +1,2 @@
+--algo ppo --name v4_ppo_s1 --seed 1 --steps 500000 --eval-every 50000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name v4_ppo_s2 --seed 2 --steps 500000 --eval-every 50000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true

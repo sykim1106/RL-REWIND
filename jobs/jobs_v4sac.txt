@@ -1,0 +1,1 @@
+--algo sac --name v4_sac --steps 500000 --eval-every 50000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true

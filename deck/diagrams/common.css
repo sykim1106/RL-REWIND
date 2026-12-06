@@ -1,0 +1,27 @@
+/* Shared style of the deck diagrams (rendered to PNG by render.sh). Colours follow the Deep Review deck (#1187cf). */
+@font-face { font-family: "Pretendard"; src: url("fonts/PretendardVariable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Paperlogy"; src: url("fonts/Paperlogy-7Bold.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Paperlogy"; src: url("fonts/Paperlogy-5Medium.woff2") format("woff2"); font-weight: 500; }
+:root {
+  --ink: #212529; --muted: #5c6670; --line: #d5dbe1; --brand: #1187cf; --brand-dark: #0b5f99;
+  --state: #1187cf; --action: #e8730c; --reward: #1f9d55; --trans: #7a5af5; --term: #6c757d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { word-break: keep-all; width: 1904px; height: 768px; background: #ffffff; color: var(--ink);
+  font-family: "Pretendard", sans-serif; -webkit-font-smoothing: antialiased; }
+.stage { position: relative; width: 1904px; height: 768px; overflow: hidden; }
+.box { position: absolute; border: 3px solid var(--brand-dark); border-radius: 18px; background: #f3f8fc;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.box h3 { font-family: "Paperlogy", sans-serif; font-weight: 700; font-size: 40px; color: var(--brand-dark); }
+.box p { font-size: 27px; line-height: 1.3; color: var(--ink); margin-top: 6px; }
+.box .sub { font-size: 24px; color: var(--muted); }
+.tag { display: inline-block; border-radius: 999px; padding: 3px 18px; font-weight: 700; font-size: 27px; color: #fff; }
+.t-state { background: var(--state); } .t-action { background: var(--action); } .t-reward { background: var(--reward); }
+.t-trans { background: var(--trans); } .t-term { background: var(--term); } .t-impl { background: #343a40; }
+svg.arrows { position: absolute; inset: 0; width: 1904px; height: 768px; pointer-events: none; }
+.cards { position: absolute; left: 0; right: 0; display: grid; gap: 18px 22px; }
+.card { border: 2px solid var(--line); border-radius: 14px; padding: 14px 20px 14px; background: #fff; }
+.card .tag { margin-bottom: 8px; }
+.card p { font-size: 27px; line-height: 1.36; }
+.card b { font-weight: 700; }
+.muted { color: var(--muted); }

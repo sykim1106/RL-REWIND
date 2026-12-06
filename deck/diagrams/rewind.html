@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>REWIND</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .flow { position: absolute; top: 14px; left: 22px; right: 22px; height: 262px; display: flex; align-items: stretch; }
+  .flow .box { position: static; flex: 1 1 0; padding: 14px 18px; justify-content: flex-start; }
+  .flow .box h3 { font-size: 40px; }
+  .flow .box .full { font-size: 22px; color: var(--muted); margin-top: 0; }
+  .flow .box p { font-size: 29px; line-height: 1.55; }
+  .flow .box .full { margin-bottom: 6px; }
+  .flow .box .sub { display: inline-block; margin-top: 4px; }
+  .flow .box.in { background: #fff; border-color: #9aa3ab; } .flow .box.in h3 { color: var(--ink); }
+  .flow .box.out { background: #eef8f1; border-color: var(--reward); } .flow .box.out h3 { color: #157a41; }
+  .arr { flex: 0 0 66px; display: flex; align-items: center; justify-content: center; }
+  .stats { position: absolute; top: 300px; left: 22px; right: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .stat { border: 2px solid var(--line); border-radius: 14px; padding: 16px 28px; height: 236px; }
+  .stat .k { font-size: 29px; color: var(--muted); font-weight: 600; }
+  .stat .v { font-family: "Paperlogy", sans-serif; font-weight: 700; font-size: 56px; color: var(--brand-dark); margin: 8px 0 6px; }
+  .stat .v small { font-size: 32px; }
+  .stat .v .ally { color: #157a41; } .stat .v .opp { color: #c0392b; }
+  .stat p { font-size: 26px; line-height: 1.35; }
+  .stat.he { display: flex; align-items: center; gap: 30px; }
+  .stat.he img { height: 190px; flex: none; }
+  .stat.he .v { font-size: 50px; }
+  .q { position: absolute; left: 22px; right: 22px; top: 560px; height: 190px; border-radius: 14px; background: #0b5f99; color: #fff;
+    padding: 18px 30px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .q .l1 { font-size: 32px; opacity: 0.92; }
+  .q .l2 { font-size: 38px; font-weight: 700; }
+</style></head>
+<body><div class="stage">
+  <div class="flow">
+    <div class="box in"><h3>교전 상황</h3><p class="full">입력</p><p>교전 직전 선수 10명의<br>동선·체력·챔피언</p></div>
+    <div class="arr"><svg width="62" height="60" viewBox="0 0 62 60"><path d="M3 30 H34" stroke="#a9cfeb" stroke-width="16"/><path d="M30 8 L57 30 L30 52 z" fill="#a9cfeb"/></svg></div>
+    <div class="box"><h3>DTG</h3><p class="full">Diffusion-based Trajectory Generator</p><p>양 팀 10명이 앞으로 움직일<br>동선 후보 K개 생성<br><span class="sub">지형·이동 속도·충돌 제약 준수</span></p></div>
+    <div class="arr"><svg width="62" height="60" viewBox="0 0 62 60"><path d="M3 30 H34" stroke="#a9cfeb" stroke-width="16"/><path d="M30 8 L57 30 L30 52 z" fill="#a9cfeb"/></svg></div>
+    <div class="box"><h3>TFGN</h3><p class="full">Teamfight Graph Network</p><p>DTG가 만든 동선 후보마다<br>선수별 사망 위험 예측</p></div>
+    <div class="arr"><svg width="62" height="60" viewBox="0 0 62 60"><path d="M3 30 H34" stroke="#a9cfeb" stroke-width="16"/><path d="M30 8 L57 30 L30 52 z" fill="#a9cfeb"/></svg></div>
+    <div class="box out"><h3>추천</h3><p class="full">best-of-K</p><p>상대 사망 위험 기댓값은 올리고<br>아군 사망 위험은 최소화하는<br>후보를 추천</p></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">추천 동선의 효과 (교전당 후보 1,024개 중 선택, 실제 플레이 대비)</div>
+      <div class="v"><span class="ally">아군 −1.2<small>명</small></span> / <span class="opp">상대 +1.6<small>명</small></span></div>
+      <p>예상 사망자 수 변화 (1인당 사망 확률 −24.8%p / +31.8%p를 5명 기준으로 환산)</p></div>
+    <div class="stat he"><img src="geng_logo.svg" alt="Gen.G">
+      <div><div class="k">Human Evaluation</div><div class="v">Gen.G 코치 아카데미 20명</div>
+      <p>추천 동선을 실제 플레이와 비교 평가</p></div></div>
+  </div>
+  <div class="q">
+    <div class="l1">REWIND는 후보를 많이 만들어 그중 하나를 고름 (sample-and-rank)</div>
+    <div class="l2">최근 0.1초 단위 교전 데이터가 Hugging Face에 추가 공개됨 → 이 데이터로 REWIND에 RL을 추가 적용</div>
+  </div>
+</div></body></html>

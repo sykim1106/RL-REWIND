@@ -1,0 +1,5 @@
+--algo ppo --steps 300000 --eval-every 50000 --name abl_full      --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale
+--algo ppo --steps 300000 --eval-every 50000 --name abl_nograd    --pool ../cache/pool_all.npz --cfg rew_scale=10 inst_norm=scale
+--algo ppo --steps 300000 --eval-every 50000 --name abl_sparse    --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale shaped=false
+--algo ppo --steps 300000 --eval-every 50000 --name abl_notrust   --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale lam_trust=0
+--algo ppo --steps 300000 --eval-every 50000 --name abl_nophys    --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale physics=false

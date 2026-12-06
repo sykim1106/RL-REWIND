@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>MDP</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .lab { position: absolute; transform: translate(-50%, -50%); background: #fff; padding: 2px 14px; white-space: nowrap;
+    font-size: 27px; display: flex; align-items: center; gap: 12px; }
+  .chips { display: flex; gap: 10px; margin-top: 12px; }
+  .chips .tag { font-size: 23px; padding: 2px 14px; }
+  .cards { top: 318px; padding: 0 30px; grid-template-columns: repeat(3, 1fr); grid-template-rows: 205px 205px; }
+  .card ul { list-style: none; }
+  .card li { font-size: 27px; line-height: 1.36; padding-left: 22px; position: relative; }
+  .card li::before { content: "·"; position: absolute; left: 4px; font-weight: 700; }
+</style></head>
+<body><div class="stage">
+  <div class="box" style="left:30px; top:20px; width:420px; height:262px;">
+    <h3>Agent</h3>
+    <p>Residual policy π</p>
+    <p class="sub">PPO · A2C · SAC · TD3 · DDPG</p>
+  </div>
+  <div class="box" style="left:1454px; top:20px; width:420px; height:262px;">
+    <h3>Environment</h3>
+    <p>REWIND base 후보 기반 교전</p>
+    <p class="sub">TFGN이 사망 위험·U 계산</p>
+    <div class="chips"><span class="tag t-trans">Transition</span><span class="tag t-term">Termination</span></div>
+  </div>
+  <svg class="arrows" viewBox="0 0 1904 768">
+    <defs>
+      <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8730c"/></marker>
+      <marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1187cf"/></marker>
+      <marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d55"/></marker>
+    </defs>
+    <line x1="456" y1="78" x2="1444" y2="78" stroke="#e8730c" stroke-width="6" marker-end="url(#ma)"/>
+    <line x1="1448" y1="152" x2="460" y2="152" stroke="#1187cf" stroke-width="6" marker-end="url(#ms)"/>
+    <line x1="1448" y1="226" x2="460" y2="226" stroke="#1f9d55" stroke-width="6" marker-end="url(#mr)"/>
+  </svg>
+  <div class="lab" style="left:952px; top:78px;"><span class="tag t-action">Action a<sub>t</sub></span>아군 5명의 위치 수정 (10차원)</div>
+  <div class="lab" style="left:952px; top:152px;"><span class="tag t-state">State s<sub>t+1</sub></span>교전 상황 + action gradient (182차원)</div>
+  <div class="lab" style="left:952px; top:226px;"><span class="tag t-reward">Reward r<sub>t+1</sub></span>U 증가 − 이탈 벌점 − 지시 위반</div>
+
+  <div class="cards">
+    <div class="card"><span class="tag t-state">State · 182차원</span>
+      <ul><li>선수 10명 위치·체력·생존, 벽까지 거리</li><li>현재 사망 확률, 코치 지시</li><li><b>action gradient ∂U/∂a</b> → U 상승 방향</li></ul></div>
+    <div class="card"><span class="tag t-action">Action · 10차원</span>
+      <ul><li>아군 5명 위치 수정량 (Δx, Δy), −1~1 정규화</li><li>1.28초마다 base 대비 최대 150 u 이동</li><li>0 → base 그대로</li></ul></div>
+    <div class="card"><span class="tag t-reward">Reward</span>
+      <ul><li>+ 매 step U 증가분 (potential-based)</li><li>− base 이탈 거리 벌점 (trust-region)</li><li>− 코치 지시 위반 증가분 벌점</li></ul></div>
+    <div class="card"><span class="tag t-trans">Transition</span>
+      <ul><li>벽 안 위치 → 벽 밖으로 밀어냄</li><li>이동 속도 초과 → 보정 (motion planner)</li><li>상대 → 다른 후보의 동선 재생</li></ul></div>
+    <div class="card"><span class="tag t-term">Termination</span>
+      <ul><li>교전 첫 사망 발생 → 종료</li><li>1.28초 단위, 4–8 step</li></ul></div>
+    <div class="card"><span class="tag t-impl">학습 환경</span>
+      <ul><li>Gymnasium 인터페이스로 환경 구현</li><li>GPU에서 환경 256개 병렬 실행</li><li>Stable-Baselines3 학습 → TensorBoard 기록</li></ul></div>
+  </div>
+</div></body></html>

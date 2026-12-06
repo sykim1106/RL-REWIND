@@ -1,0 +1,2 @@
+--algo ppo --steps 300000 --eval-every 50000 --name abl_smalldata --pool ../cache/pool.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale
+--algo ppo --steps 300000 --eval-every 50000 --name abl_norewscale --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=1 inst_norm=scale

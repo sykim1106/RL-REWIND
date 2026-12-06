@@ -1,0 +1,5 @@
+--algo ppo --name e1_ppo --steps 600000
+--algo sac --name e1_sac --steps 600000
+--algo td3 --name e1_td3 --steps 600000
+--algo a2c --name e1_a2c --steps 600000
+--algo ddpg --name e1_ddpg --steps 600000

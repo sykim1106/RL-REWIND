@@ -1,0 +1,196 @@
+{
+ "main": [
+  [
+   "base",
+   "Base (후보 0 그대로)"
+  ],
+  [
+   "random",
+   "무작위 잔차"
+  ],
+  [
+   "best_of_8",
+   "REWIND best-of-8 (후보 8개 생성)"
+  ],
+  [
+   "best_of_8_ally",
+   "best-of-8, 아군만 고름"
+  ],
+  [
+   "grad_greedy",
+   "기울기 규칙 (학습 없음)"
+  ],
+  [
+   "rl:v4_ppo",
+   "RL (v4 PPO, 후보 1개)"
+  ],
+  [
+   "cem",
+   "CEM 직접 최적화"
+  ],
+  [
+   "best_of_32",
+   "REWIND best-of-32"
+  ],
+  [
+   "grad_greedy+select8",
+   "기울기 규칙 + 선택(후보 8)"
+  ],
+  [
+   "rl+select8:v4_ppo",
+   "RL + 선택(후보 8)"
+  ]
+ ],
+ "algos": [
+  [
+   "rl:e1_ppo",
+   "e1_ppo"
+  ],
+  [
+   "rl:e1_a2c",
+   "e1_a2c"
+  ],
+  [
+   "rl:e1_sac",
+   "e1_sac"
+  ],
+  [
+   "rl:e1_td3",
+   "e1_td3"
+  ],
+  [
+   "rl:e1_ddpg",
+   "e1_ddpg"
+  ],
+  [
+   "rl:v2_ppo",
+   "v2_ppo"
+  ],
+  [
+   "rl:v2_a2c",
+   "v2_a2c"
+  ],
+  [
+   "rl:v2_sac",
+   "v2_sac"
+  ],
+  [
+   "rl:v2_td3",
+   "v2_td3"
+  ],
+  [
+   "rl:v2_ddpg",
+   "v2_ddpg"
+  ],
+  [
+   "rl:v3_ppo",
+   "v3_ppo"
+  ],
+  [
+   "rl:v4_ppo",
+   "v4_ppo"
+  ]
+ ],
+ "abl": [
+  [
+   "rl:abl_full",
+   "v2 전체 (기준)"
+  ],
+  [
+   "rl:abl_nograd",
+   "− 행동 기울기 관측"
+  ],
+  [
+   "rl:abl_norewscale",
+   "− 보상 ×10"
+  ],
+  [
+   "rl:abl_smalldata",
+   "− 데이터(2,400창)"
+  ],
+  [
+   "rl:abl_sparse",
+   "희소 보상"
+  ],
+  [
+   "rl:abl_notrust",
+   "− 신뢰 영역 벌점"
+  ],
+  [
+   "rl:abl_nophys",
+   "− 물리 계층"
+  ],
+  [
+   "rl:abl_nooppr",
+   "− 상대 다양화"
+  ],
+  [
+   "rl:abl_instnone",
+   "지시 없이 학습"
+  ],
+  [
+   "rl:abl_laminst2",
+   "지시 가중 ×4"
+  ]
+ ],
+ "react": [
+  [
+   "base",
+   "Base (후보 0)"
+  ],
+  [
+   "best_of_8",
+   "REWIND best-of-8"
+  ],
+  [
+   "best_of_32",
+   "REWIND best-of-32"
+  ],
+  [
+   "cem",
+   "CEM"
+  ],
+  [
+   "grad_greedy",
+   "기울기 규칙"
+  ],
+  [
+   "rl:v4_ppo",
+   "RL (후보 1개)"
+  ],
+  [
+   "grad_greedy+select8",
+   "기울기 규칙 + 선택"
+  ],
+  [
+   "rl+select8:v4_ppo",
+   "RL + 선택(후보 8)"
+  ]
+ ],
+ "meters": [
+  [
+   "rl:v4_ppo",
+   "RL 지시 없음"
+  ],
+  [
+   "rl:v4_ppo@rally",
+   "RL @rally"
+  ],
+  [
+   "rl:v4_ppo@range",
+   "RL @range"
+  ],
+  [
+   "rl:v4_ppo@front",
+   "RL @front"
+  ],
+  [
+   "rl:v4_ppo@adc_back",
+   "RL @adc_back"
+  ],
+  [
+   "base",
+   "Base"
+  ]
+ ]
+}

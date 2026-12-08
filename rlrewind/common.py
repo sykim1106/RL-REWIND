@@ -33,3 +33,11 @@ FRAMES = 80          # generated span [t0-32, t0+48)
 CHUNK = 10           # frames per RL decision step
 NSTEP = FRAMES // CHUNK
 TW = 32              # TFGN reads the last 32 frames of G = [t0-32, anchor)
+
+# Evaluation protocol since 2026-12-08 (docs/05_report/report.md, section 8):
+# DEV  = 200 fights from the 148 validation matches that are not in the training pool (checkpoint selection, dev curves).
+#        The first dev set (dev.npz) shared matches with the training pool.
+# TEST = 500 fights (500 matches) of the test split that were never looked at during development (final numbers).
+#        The first test set (test.npz) was looked at while the design was revised, so it is kept only as a development record.
+DEV = CACHE / "dev_clean.npz"
+TEST = CACHE / "test2.npz"

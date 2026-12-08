@@ -67,7 +67,7 @@ def tbcurves(runs, tag, out):
 MAP_IMG = C.WS / "assets" / "sr_topdown_4096.png"   # ifplay.gg/alpha 3D terrain (sr.glb), top-down render, game [0,15000]^2
 
 
-def traj(eval_dir, methods, wins, out, cache=C.CACHE / "test.npz", labels=None):
+def traj(eval_dir, methods, wins, out, cache=C.TEST, labels=None):
     """Trajectories on the ifplay.gg/alpha map (visualisation only; the SDF used in training is not drawn)."""
     from PIL import Image
     import matplotlib.patheffects as pe

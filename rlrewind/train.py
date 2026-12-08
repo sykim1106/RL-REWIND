@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--net", type=int, nargs="+", default=[256, 256])
     ap.add_argument("--cfg", nargs="*")
     ap.add_argument("--pool", default=str(C.CACHE / "pool.npz"))
-    ap.add_argument("--dev", default=str(C.CACHE / "dev.npz"))
+    ap.add_argument("--dev", default=str(C.DEV))
     ap.add_argument("--eval-every", type=int, default=50_000)
     a = ap.parse_args()
     torch.manual_seed(a.seed)

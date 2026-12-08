@@ -1,0 +1,40 @@
+# Final protocol (2026-12-08): dev = cache/dev_clean.npz (match-disjoint from the training pool), test = cache/test2.npz (never used in development).
+# Main configuration (v4 observation), 500k steps, 256 envs. Old runs: runs_v1/ (first dev and test sets).
+# A. five algorithms, training seed 0
+--algo ppo --name c_ppo --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo sac --name c_sac --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo td3 --name c_td3 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ddpg --name c_ddpg --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo a2c --name c_a2c --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+# B. training seeds 1 and 2
+--algo ppo --name c_ppo_s1 --seed 1 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo sac --name c_sac_s1 --seed 1 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo td3 --name c_td3_s1 --seed 1 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ddpg --name c_ddpg_s1 --seed 1 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo a2c --name c_a2c_s1 --seed 1 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name c_ppo_s2 --seed 2 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo sac --name c_sac_s2 --seed 2 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo td3 --name c_td3_s2 --seed 2 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ddpg --name c_ddpg_s2 --seed 2 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo a2c --name c_a2c_s2 --seed 2 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+# C. PPO hyperparameters
+--algo ppo --name c_ppo_lr1e-4 --lr 1e-4 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name c_ppo_lr1e-3 --lr 1e-3 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name c_ppo_g090 --gamma 0.9 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name c_ppo_net64 --net 64 64 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+# D. without the action-gradient observation (everything else identical)
+--algo ppo --name c_ppo_nograd --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg rew_scale=10 inst_norm=scale
+--algo sac --name c_sac_nograd --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg rew_scale=10 inst_norm=scale
+--algo td3 --name c_td3_nograd --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg rew_scale=10 inst_norm=scale
+--algo ddpg --name c_ddpg_nograd --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg rew_scale=10 inst_norm=scale
+--algo a2c --name c_a2c_nograd --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg rew_scale=10 inst_norm=scale
+# E. ablations of the main PPO configuration (one component removed per run)
+--algo ppo --name a_sparse --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true shaped=false
+--algo ppo --name a_rew1 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=1 inst_norm=scale grad_unit=true
+--algo sac --name a_sac_rew1 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=1 inst_norm=scale grad_unit=true
+--algo ppo --name a_notrust --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true lam_trust=0
+--algo ppo --name a_nophys --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true physics=false
+--algo ppo --name a_nooppr --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true opp_rand=false
+--algo ppo --name a_smalldata --steps 500000 --eval-every 25000 --pool ../cache/pool.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true
+--algo ppo --name a_instnone --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true instr=none
+--algo ppo --name a_laminst2 --steps 500000 --eval-every 25000 --pool ../cache/pool_all.npz --cfg grad_obs=true grad_inst=true rew_scale=10 inst_norm=scale grad_unit=true lam_inst=2.0

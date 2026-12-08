@@ -224,7 +224,7 @@ def main():
     ap.add_argument("--greedy", action="store_true")
     ap.add_argument("--greedy-select", action="store_true")
     ap.add_argument("--instr", action="store_true", help="also evaluate each instruction for --runs")
-    ap.add_argument("--cache", default=str(C.CACHE / "test.npz"))
+    ap.add_argument("--cache", default=str(C.TEST))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out_dir = Path(a.out); out_dir.mkdir(parents=True, exist_ok=True)

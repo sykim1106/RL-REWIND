@@ -39,7 +39,7 @@
   "seed": 0
  },
  "pool": "../cache/pool_all.npz",
- "dev": "/mnt/ssd_7t_1/sykim1106/reinforcement_termproject/workspace/cache/dev.npz",
+ "dev": "cache/dev_clean.npz",
  "n_pool_windows": 10400,
  "K_pool": 4,
  "lang": {
@@ -64,8 +64,8 @@
    "hash": "26b1c1cd0299f57492204f0dd142f4ec1aaeb8a9"
   }
  },
- "started": "2026-12-06 22:07:26",
- "finished": "2026-12-06 22:33:30",
- "train_s": 1563.030220746994,
- "best_dev_dU": 0.29627925157546997
+ "started": "2026-12-08 22:45:45",
+ "finished": "2026-12-08 23:25:10",
+ "train_s": 2364.2720596790314,
+ "best_dev_dU": 0.25986894965171814
 }

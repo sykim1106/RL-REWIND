@@ -1,6 +1,6 @@
 """Collect every number for the report, site and deck from the evaluation files (no hand-typed numbers).
 
-python final_tables.py --main rl:v4_ppo --mainsel rl+select8:v4_ppo
+python final_tables.py   (main model = rl:c_ppo; runs of jobs_final.txt, test = cache/test2.npz, dev = cache/dev_clean.npz)
 writes: runs/eval/test_main/paired_all.json, deck/deck_cfg.json, rlrewind/site_rows.json, docs/05_report/tables.md
 """
 import argparse
@@ -54,8 +54,8 @@ def train_min(run):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--main", default="rl:v4_ppo")
-    ap.add_argument("--mainsel", default="rl+select8:v4_ppo")
+    ap.add_argument("--main", default="rl:c_ppo")
+    ap.add_argument("--mainsel", default="rl+select8:c_ppo")
     a = ap.parse_args()
     S = json.load(open(EV / "summary.json"))
     methods = [m for m in S if have(m)]
@@ -72,27 +72,25 @@ def main():
     main_rows = [["best_of_8", "REWIND best-of-8 (후보 8개 생성)", "상대 동선도 후보에서 고름"],
                  ["best_of_8_ally", "best-of-8, 아군만 고름", "상대 = 후보 0"],
                  ["grad_greedy", "기울기 규칙 (학습 없음)", "후보 1개"],
-                 [main, "RL (v4 PPO, 후보 1개)", f"− 규칙 {g('grad_greedy', main)}"],
+                 [main, "RL (PPO, 후보 1개)", f"− 규칙 {g('grad_greedy', main)}"],
                  ["cem", "CEM 직접 최적화", "창당 평가 256회"]]
     sel_rows = [["best_of_32", "REWIND best-of-32", "후보 32개 생성"],
                 ["grad_greedy+select8", "기울기 규칙 + 선택(후보 8)", ""],
                 [mainsel, "RL + 선택(후보 8)", f"− best-of-32 {g('best_of_32', mainsel)}"]]
-    # ---- algorithms
+    # ---- algorithms (three training seeds each; "nograd" = same setup without the action-gradient observation, seed 0)
     algo_rows = []
     for al in ["ppo", "a2c", "sac", "td3", "ddpg"]:
-        v1, v2 = f"e1_{al}", f"v2_{al}"
-        t = PA["U_held|base"].get(f"rl:{v2}")
-        algo_rows.append([al.upper(), f"{dev_best(v1):.3f}" if dev_best(v1) is not None else "–",
-                          f"{dev_best(v2):.3f}" if dev_best(v2) is not None else "–", fmt(t),
-                          f"{train_min(v2):.0f}" if train_min(v2) else "–"])
-    for r, lab_ in [("v4_ppo", "PPO (v4 관측)"), ("v4_sac", "SAC (v4 관측)")]:
-        if (C.RUNS / r / "dev_log.jsonl").exists():
-            t = PA["U_held|base"].get(f"rl:{r}")
-            algo_rows.append([lab_, "–", f"{dev_best(r):.3f}", fmt(t), f"{train_min(r):.0f}" if train_min(r) else "–"])
+        seeds = [f"c_{al}{x}" for x in ["", "_s1", "_s2"] if have(f"rl:c_{al}{x}")]
+        g_ = [float((U(f"rl:{r}") - U("base")).mean()) for r in seeds]
+        ng = PA["U_held|base"].get(f"rl:c_{al}_nograd")
+        algo_rows.append([al.upper(), " / ".join(f"{v:+.3f}" for v in g_), f"{np.mean(g_):+.3f}" if g_ else "–",
+                          f"{np.std(g_, ddof=1):.3f}" if len(g_) > 1 else "–", fmt(ng),
+                          f"{dev_best(seeds[0]):.3f}" if seeds and dev_best(seeds[0]) is not None else "–"])
     # ---- ablations
-    abl = [("abl_full", "v2 전체 (기준)"), ("abl_nograd", "− 행동 기울기 관측"), ("abl_norewscale", "− 보상 ×10"),
-           ("abl_smalldata", "− 데이터(2,400창)"), ("abl_sparse", "희소 보상"), ("abl_notrust", "− 신뢰 영역 벌점"),
-           ("abl_nophys", "− 물리 계층"), ("abl_nooppr", "− 상대 다양화"), ("abl_instnone", "지시 없이 학습"), ("abl_laminst2", "지시 가중 ×4")]
+    abl = [("c_ppo", "전체 (기준, 시드 0)"), ("c_ppo_s1", "전체, 시드 1"), ("c_ppo_s2", "전체, 시드 2"),
+           ("c_ppo_nograd", "− 행동 기울기 관측"), ("a_rew1", "− 보상 ×10"), ("a_sac_rew1", "SAC, − 보상 ×10 (기준 = SAC 시드 0)"),
+           ("a_smalldata", "− 데이터(2,400창)"), ("a_sparse", "희소 보상"), ("a_notrust", "− 신뢰 영역 벌점"),
+           ("a_nophys", "− 물리 계층"), ("a_nooppr", "− 상대 다양화"), ("a_instnone", "지시 없이 학습"), ("a_laminst2", "지시 가중 ×4")]
     abl_rows = []
     for r, label in abl:
         m = f"rl:{r}"
@@ -100,8 +98,9 @@ def main():
             continue
         s = S[m]
         gap = s["U_rew"][0] - s["U_held"][0]
-        vs = pair(m, "rl:abl_full") if r != "abl_full" else None
-        abl_rows.append([label, fmt(PA["U_held|base"].get(m)), "기준" if r == "abl_full" else fmt(vs),
+        ref_ = "rl:c_sac" if r == "a_sac_rew1" else "rl:c_ppo"
+        vs = pair(m, ref_) if r != "c_ppo" else None
+        abl_rows.append([label, fmt(PA["U_held|base"].get(m)), "기준" if r == "c_ppo" else fmt(vs),
                          f"{gap:+.3f}", f'{s["offset_u"][0]:.0f}', f'{s["inwall"][0] * 100:.1f} %'])
     # ---- reactions
     RS = json.load(open(EV / "react_summary.json")) if (EV / "react_summary.json").exists() else {}
@@ -149,7 +148,7 @@ def main():
             continue
         z = np.load(p); ms = list(z["methods"]); comp, app = z["comp"], z["app"].astype(bool)
         row = [name]
-        for r in ["abl_instnone", "abl_full", "abl_laminst2"]:
+        for r in ["a_instnone", "c_ppo", "a_laminst2"]:
             a0, a1 = f"rl:{r}", f"rl:{r}@{name}"
             if a0 in ms and a1 in ms:
                 d = boot_diff(comp[app, ms.index(a1)], comp[app, ms.index(a0)])
@@ -160,25 +159,26 @@ def main():
         inst_rows.append(row)
     RA = json.load(open(EV / "react_summary.json")) if (EV / "react_summary.json").exists() else {}
     opp_rows = [[lab_, f'{RA[m]["U"][0]:+.3f}', f'{RA[m]["succ"][0] * 100:.1f} %', f'{RA[m]["worst"][0]:+.3f}']
-                for m, lab_ in [("rl:abl_full", "상대 다양화 있음 (v2 전체)"), ("rl:abl_nooppr", "상대 다양화 없음")] if m in RA]
+                for m, lab_ in [("rl:c_ppo", "상대 다양화 있음 (전체)"), ("rl:a_nooppr", "상대 다양화 없음")] if m in RA]
     cfg = {"main": main, "mainsel": mainsel, "main_rows": main_rows, "sel_rows": sel_rows,
            "main_note": "U = 보상에 쓰지 않은 TFGN 시드 2로 다시 계산한 기대 사망 수 차이(상대 − 아군), 기준 후보 대비. 상대 동선은 기준 후보의 것으로 고정",
            "sel_note": "RL+선택: 후보 8개 각각에 정책을 적용한 뒤 보상 시드로 하나를 고름. 생성 비용은 best-of-32의 1/4",
-           "algo_rows": algo_rows, "algo_note": "v1 = 개선 전(600k), v2 = 개선 후(PPO·SAC·TD3 1M, A2C·DDPG 500k), v4 관측 = PPO·SAC 500k. 알고리즘마다 학습 시드 1개. dev ΔU 는 보상 시드 기준",
-           "abl_rows": abl_rows, "abl_note": "모두 PPO 300k 스텝, 같은 dev·test. 보상−보고 차 = 보상 시드 U − 시드 2 U (보상 해킹 크기)",
-           "react_rows": react_rows, "react_note": "test 앞 300창, 상대를 시간 인과 생성기로 8번 다시 생성(U 는 관측 경기 대비). 쌍대: RL+선택 − best-of-32 +0.069 [+0.040, +0.099], RL − best-of-8 +0.018 [−0.011, +0.045](유의하지 않음)",
+           "algo_rows": algo_rows, "algo_note": "500k step, 환경 256개, 같은 관측과 reward. 학습 시드 0·1·2. test = 개발에 쓰지 않은 교전 500개(TFGN 시드 2로 채점). 행동 기울기 없음 = 그 관측만 뺀 시드 0 실행. dev ΔU 는 보상 시드 기준",
+           "abl_rows": abl_rows, "abl_note": "모두 500k step, 같은 dev·test. 한 요소만 뺀 실행(시드 0). 시드만 바꾼 두 행이 실행 간 편차의 크기를 보여 줌. 보상−보고 차 = 보상 시드 U − 시드 2 U",
+           "react_rows": react_rows, "react_note": "test 앞 300창, 상대를 시간 인과 생성기로 8번 다시 생성(U 는 관측 경기 대비)",
            "meter_rows": meter_rows, "seed_rows": seed_rows, "inst_rows": inst_rows, "opp_rows": opp_rows,
-           "inst_note": "PPO 300k. 칸 = 지시를 줬을 때 독립 측정기 준수율 변화 / U_held 변화. 지시 없이 학습한 정책은 지시를 받아도 준수가 바뀌지 않음",
-           "seed_note": "같은 설정(v4 PPO 500k), 학습 시드만 바꿈. 시드 3개 t-구간: best-of-8 대비 [+0.023, +0.062], 기울기 규칙 대비 [−0.007, +0.033](확정 안 됨)", "meter_note": "독립 측정기 = 사람이 쓴 규칙(rigor/lang_meters.py), LLM 비용 함수가 아님. U 변화 = 지시 있음 − 지시 없음(시드 2)"}
+           "inst_note": "PPO 500k. 칸 = 지시를 줬을 때 독립 측정기 준수율 변화 / U_held 변화",
+           "seed_note": "같은 설정(PPO 500k), 학습 시드만 바꿈", "meter_note": "독립 측정기 = 사람이 쓴 규칙(rigor/lang_meters.py), LLM 비용 함수가 아님. U 변화 = 지시 있음 − 지시 없음(시드 2)"}
     json.dump(cfg, open(C.WS / "deck" / "deck_cfg.json", "w"), ensure_ascii=False, indent=1)
     site_rows = {"main": [[m, l] for m, l, _ in [["base", "Base (후보 0 그대로)", ""], ["random", "무작위 잔차", ""]] + main_rows + sel_rows],
-                 "algos": [[f"rl:{x}", x] for x in ["e1_ppo", "e1_a2c", "e1_sac", "e1_td3", "e1_ddpg", "v2_ppo", "v2_a2c", "v2_sac", "v2_td3", "v2_ddpg", "v3_ppo", main.split(":")[1]]],
+                 "algos": [[f"rl:c_{al}{x}", f"{al.upper()} {lab_}"] for al in ["ppo", "a2c", "sac", "td3", "ddpg"]
+                           for x, lab_ in [("", "시드 0"), ("_s1", "시드 1"), ("_s2", "시드 2"), ("_nograd", "행동 기울기 없음")]],
                  "abl": [[f"rl:{r}", l] for r, l in abl],
                  "react": [[m, lab[m]] for m in ["base", "best_of_8", "best_of_32", "cem", "grad_greedy", main, "grad_greedy+select8", mainsel]],
                  "meters": [[main, "RL 지시 없음"]] + [[f"{main}@{n}", f"RL @{n}"] for n in ["rally", "range", "front", "adc_back"]] + [["base", "Base"]]}
     json.dump(site_rows, open(C.WS / "rlrewind" / "site_rows.json", "w"), ensure_ascii=False, indent=1)
     # ---- markdown tables for the report
-    md = ["# 표 (자동 생성: rlrewind/final_tables.py)\n"]
+    md = ["# 표 (자동 생성: rlrewind/final_tables.py)\n", "평가 절차(2026-12-08 이후): test = 개발에 쓰지 않은 교전 500개(`cache/test2.npz`), dev = 학습과 경기가 겹치지 않는 교전 200개(`cache/dev_clean.npz`). 이전 절차의 표는 `tables_v1.md`.\n"]
     md.append("## 주 비교 (test 500창, U_held − Base, 95% CI)\n\n| 방법 | U_held − Base | U_rew − Base | U_indep − Base | 이동 u | 벽 % | ms/창 |\n|---|---|---|---|---|---|---|")
     for m in methods:
         s = S[m]
@@ -187,15 +187,15 @@ def main():
     md.append("\n## 주요 쌍대 비교\n")
     for m, ref in [(main, "grad_greedy"), (main, "best_of_8"), (mainsel, "best_of_32"), (mainsel, "grad_greedy+select8"), ("cem", "best_of_32"), (main, "cem")]:
         md.append(f"- {m} − {ref}: {g(ref, m)}")
-    md.append("\n## 지시 절제 (PPO 300k: 준수율 변화 / U 변화)\n\n| 지시 | 지시 없이 학습 | v2 전체 (λ=0.5) | λ=2 |\n|---|---|---|---|")
+    md.append("\n## 지시 절제 (PPO 500k: 준수율 변화 / U 변화)\n\n| 지시 | 지시 없이 학습 | 전체 (λ=0.5) | λ=2 |\n|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in inst_rows]
     md.append("\n## 상대 다양화 절제 (반응 재생성 300창 × 8)\n\n| 설정 | 반응 평균 U | 성공 비율 | 최악 U |\n|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in opp_rows]
     md.append("\n## 주 모델 시드\n\n| 시드 | U − Base | U − best-of-8 | U − 기울기 규칙 |\n|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in seed_rows]
-    md.append("\n## 알고리즘\n\n| 알고리즘 | v1 dev | v2 dev | v2 test U − Base | 학습 분 |\n|---|---|---|---|---|")
+    md.append("\n## 알고리즘 (학습 시드 3개)\n\n| 알고리즘 | test U − Base (시드 0 / 1 / 2) | 시드 평균 | 시드 표준편차 | 행동 기울기 없음 (시드 0) | dev 최고 (시드 0) |\n|---|---|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in algo_rows]
-    md.append("\n## 절제 (PPO 300k)\n\n| 설정 | test U − Base | 전체 대비 차 | 보상−보고 | 이동 u | 벽 |\n|---|---|---|---|---|---|")
+    md.append("\n## 절제 (500k step)\n\n| 설정 | test U − Base | 기준 대비 차 | 보상−보고 | 이동 u | 벽 |\n|---|---|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in abl_rows]
     md.append("\n## 반응 재생성 (300창 × 8)\n\n| 방법 | 반응 평균 U | 성공 비율 | 최악 U |\n|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in react_rows]

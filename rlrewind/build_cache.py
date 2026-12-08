@@ -3,6 +3,10 @@ causal, DDIM 50) plus everything the batched TFGN scorer needs (last-32-frame ob
 
 usage: python build_cache.py --set {pool,dev,test} --n N --K K --out cache/<name>.npz [--gpu 0]
   pool/dev = val split death windows (seed 0 permutation; dev = the next N after pool), test = test_holdout_2000_death order.
+  test2 = the next 500 fights of the same test list (cache/test2.npz): the first test set was looked at while the design
+  was revised (v2 to v4), so final numbers are reported on test2.
+  dev2 = val split death windows from the 148 matches that are not in the training pool (the dev set in use
+  since 2026-12-08, cache/dev_clean.npz; the first dev set shared matches with the training pool).
 Writes only under workspace/cache.
 """
 import argparse
@@ -23,8 +27,10 @@ from tgl.model.train import to_dev
 
 
 def pick_fids(which, n, pool_n=2400):
-    if which == "test":
+    if which in ("test", "test2"):
         d = json.load(open(C.KG / "subsets_v3" / "test_holdout_2000_death.json"))
+        if which == "test2":                  # final test (2026-12-08): the fights after the first 500, never looked at during development
+            return d["fids"][500:500 + n], "test"
         return d["fids"][:n], "test"
     dirs = AC.G32H_DIRS["val"]
     names = set()
@@ -36,6 +42,15 @@ def pick_fids(which, n, pool_n=2400):
     perm = [cand[i] for i in rng.permutation(len(cand))]
     if which == "pool":
         return perm[:n], "val"
+    if which == "dev2":                       # match-disjoint dev (2026-12-08): no match of the training pool.
+        # 148 such matches exist among the candidates: one fight per match first, then their other fights up to n.
+        used = {f.rsplit("_", 1)[0] for f in np.load(C.CACHE / "pool_all.npz")["fid"].tolist()}
+        free = [f for f in perm if f.rsplit("_", 1)[0] not in used]
+        first, rest, seen = [], [], set()
+        for f in free:
+            m = f.rsplit("_", 1)[0]
+            (rest if m in seen else first).append(f); seen.add(m)
+        return (first + rest)[:n], "val"
     if which == "pool2":                      # disjoint from pool (first 2,400) and dev (next 200)
         return perm[pool_n + 200:pool_n + 200 + n], "val"
     return perm[pool_n:pool_n + n], "val"
@@ -48,7 +63,7 @@ def pad(a, n, axis, val=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", required=True, choices=["pool", "dev", "test", "pool2"])
+    ap.add_argument("--set", required=True, choices=["pool", "dev", "test", "pool2", "dev2", "test2"])
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--K", type=int, default=8)
     ap.add_argument("--out", required=True)

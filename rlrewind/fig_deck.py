@@ -1,10 +1,9 @@
-"""Presentation figures (deck version, 2026-11-30 revision). Output under workspace/site/figs.
+"""Presentation figures: trajectory examples. Output under workspace/site/figs.
 
-python fig_deck.py curves                 -> learning_curves.png   (dev ΔU, the dev/dU scalar also written to TensorBoard)
+python fig_deck.py pick                   -> prints the test fights with the largest, median and 5th-percentile RL gain over base
 python fig_deck.py traj  --wins W1 W2 W3  -> traj_examples.png     (static, larger labels, colour legend, row labels)
 python fig_deck.py gif   --wins W1 W2 W3  -> traj_anim_{1,2,3}.gif (one teamfight per GIF, four methods side by side)
-Methods and windows are those of the report: base, best_of_8, rl:v4_ppo, rl+select8:v4_ppo on test windows
-(largest, median and 6th-smallest RL gain over base, U_held).
+Methods: base, best_of_8, rl:c_ppo, rl+select8:c_ppo on the test fights (cache/test2.npz). Learning curves: fig_course.py.
 """
 import argparse
 import json
@@ -31,68 +30,18 @@ plt.rcParams["axes.unicode_minus"] = False
 FIG = C.WS / "site" / "figs"
 EVAL = C.RUNS / "eval" / "test_main"
 MAP_IMG = C.WS / "assets" / "sr_topdown_4096.png"   # ifplay.gg/alpha 3D terrain (sr.glb), top-down render, game [0,15000]^2
-METHODS = ["base", "best_of_8", "rl:v4_ppo", "rl+select8:v4_ppo"]
+METHODS = ["base", "best_of_8", "rl:c_ppo", "rl+select8:c_ppo"]
 LABELS = ["Base 후보", "REWIND best-of-8", "RL (후보 1개)", "REWIND 후보 8개 + RL"]
-ROWS = ["RL 이득 최대", "RL 이득 중앙값", "RL 이득 하위"]
+ROWS = ["RL 이득 최대", "RL 이득 중앙값", "RL 이득 하위 5 %"]
 BLUE, RED = "#4b93e8", "#ef5b5a"                       # alpha's team colours
 ASPECT = 1.45                                           # panel width / height
 FRAME_S = 0.128                                         # one frame = 1.28 s / 10
 
 
-# ---------------------------------------------------------------- learning curves (paper style)
-ALGO = [("ppo", "PPO", "#0072B2", "o"), ("a2c", "A2C", "#009E73", "s"), ("sac", "SAC", "#D55E00", "^"),
-        ("td3", "TD3", "#CC79A7", "D"), ("ddpg", "DDPG", "#E69F00", "v")]
-
-
-def _dev(run):
-    rows = [json.loads(line) for line in open(C.RUNS / run / "dev_log.jsonl")]
-    seen = {}
-    for d in rows:                                     # last entry per step (the final save repeats the last step)
-        seen[round(d["t"], -4)] = d["none_dU"]
-    t = np.array(sorted(seen)); return t / 1e6, np.array([seen[k] for k in sorted(seen)])
-
-
-def curves(out="learning_curves.png"):
-    plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 15, "axes.linewidth": 1.1,
-                         "xtick.major.width": 1.1, "ytick.major.width": 1.1, "mathtext.fontset": "dejavusans"})
-    dev = C.RUNS / "eval" / "dev"
-    base = np.load(dev / "base.npz")["U_rew"]
-    ref8 = float((np.load(dev / "best_of_8.npz")["U_rew"] - base).mean())
-    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.6), dpi=200, sharey=True)
-    panels = [("e1", "(a) Observation without action gradient (v1)"),
-              ("v2", r"(b) Observation with action gradient $\partial U/\partial a$ (v2)")]
-    for ax, (ver, title) in zip(axes, panels):
-        for key, name, col, mk in ALGO:
-            x, y = _dev(f"{ver}_{key}")
-            ax.plot(x, y, color=col, lw=2.2, marker=mk, ms=6.5, mec="white", mew=0.8, label=name, zorder=3)
-        if ver == "v2":
-            x, y = _dev("v4_ppo")
-            ax.plot(x, y, color="#0072B2", lw=2.2, ls=(0, (4, 2)), marker="o", ms=6.5, mfc="white", mew=1.4,
-                    label="PPO, unit-direction gradient (v4)", zorder=4)
-        ax.axhline(ref8, color="#444444", lw=1.6, ls=(0, (1.5, 2.5)), zorder=2, label="REWIND best-of-8 (no learning)")
-        ax.axhline(0, color="#999999", lw=1.0, zorder=1, label="_nolegend_")
-        ax.set_title(title, fontsize=16, pad=10, loc="left")
-        ax.set_xlabel("Environment steps (millions)")
-        ax.set_xlim(0, 1.03); ax.set_ylim(-0.07, 0.36)
-        ax.grid(axis="y", color="#e3e3e3", lw=0.9); ax.set_axisbelow(True)
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-    axes[0].set_ylabel("Dev utility gain over base, ΔU")
-    for ax in axes:                                                  # direction of the metric, as in paper figures
-        ax.text(0.012, 0.99, r"$\uparrow$ Higher is better", transform=ax.transAxes, ha="left", va="top",
-                fontsize=14.5, color="#222222", fontweight="bold")
-    h, lab = axes[1].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=7, frameon=False, fontsize=14, bbox_to_anchor=(0.5, -0.01),
-               handlelength=2.6, columnspacing=1.6)
-    fig.tight_layout(rect=(0, 0.08, 1, 1), w_pad=2.5)
-    FIG.mkdir(parents=True, exist_ok=True); fig.savefig(FIG / out, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
-    print("ref best-of-8 dev", round(ref8, 3))
-
-
 # ---------------------------------------------------------------- trajectories
 def _load():
     from PIL import Image
-    c = np.load(C.CACHE / "test.npz")
+    c = np.load(C.TEST)
     bg = np.asarray(Image.open(MAP_IMG).convert("RGB"))
     P = {m: np.load(EVAL / f"pos_{m.replace(':', '_').replace('@', '_at_')}.npy") for m in METHODS}
     Uh = {m: np.load(EVAL / f"{m}.npz")["U_held"] for m in METHODS}
@@ -224,11 +173,14 @@ def gif(wins, prefix="traj_anim", fps=10, step=1):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["curves", "traj", "gif"])
+    ap.add_argument("cmd", choices=["pick", "traj", "gif"])
     ap.add_argument("--wins", nargs="*", type=int)
     a = ap.parse_args()
-    if a.cmd == "curves":
-        curves()
+    if a.cmd == "pick":
+        g = np.load(EVAL / "rl:c_ppo.npz")["U_held"] - np.load(EVAL / "base.npz")["U_held"]
+        o = np.argsort(g)
+        w = [int(o[-1]), int(o[len(o) // 2]), int(o[int(0.05 * len(o))])]
+        print("wins", *w, "gains", [round(float(g[i]), 3) for i in w], "share below base", round(float((g < 0).mean()), 3))
     elif a.cmd == "traj":
         traj(a.wins)
     else:

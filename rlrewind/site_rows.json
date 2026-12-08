@@ -21,8 +21,8 @@
    "기울기 규칙 (학습 없음)"
   ],
   [
-   "rl:v4_ppo",
-   "RL (v4 PPO, 후보 1개)"
+   "rl:c_ppo",
+   "RL (PPO, 후보 1개)"
   ],
   [
    "cem",
@@ -37,99 +37,143 @@
    "기울기 규칙 + 선택(후보 8)"
   ],
   [
-   "rl+select8:v4_ppo",
+   "rl+select8:c_ppo",
    "RL + 선택(후보 8)"
   ]
  ],
  "algos": [
   [
-   "rl:e1_ppo",
-   "e1_ppo"
+   "rl:c_ppo",
+   "PPO 시드 0"
   ],
   [
-   "rl:e1_a2c",
-   "e1_a2c"
+   "rl:c_ppo_s1",
+   "PPO 시드 1"
   ],
   [
-   "rl:e1_sac",
-   "e1_sac"
+   "rl:c_ppo_s2",
+   "PPO 시드 2"
   ],
   [
-   "rl:e1_td3",
-   "e1_td3"
+   "rl:c_ppo_nograd",
+   "PPO 행동 기울기 없음"
   ],
   [
-   "rl:e1_ddpg",
-   "e1_ddpg"
+   "rl:c_a2c",
+   "A2C 시드 0"
   ],
   [
-   "rl:v2_ppo",
-   "v2_ppo"
+   "rl:c_a2c_s1",
+   "A2C 시드 1"
   ],
   [
-   "rl:v2_a2c",
-   "v2_a2c"
+   "rl:c_a2c_s2",
+   "A2C 시드 2"
   ],
   [
-   "rl:v2_sac",
-   "v2_sac"
+   "rl:c_a2c_nograd",
+   "A2C 행동 기울기 없음"
   ],
   [
-   "rl:v2_td3",
-   "v2_td3"
+   "rl:c_sac",
+   "SAC 시드 0"
   ],
   [
-   "rl:v2_ddpg",
-   "v2_ddpg"
+   "rl:c_sac_s1",
+   "SAC 시드 1"
   ],
   [
-   "rl:v3_ppo",
-   "v3_ppo"
+   "rl:c_sac_s2",
+   "SAC 시드 2"
   ],
   [
-   "rl:v4_ppo",
-   "v4_ppo"
+   "rl:c_sac_nograd",
+   "SAC 행동 기울기 없음"
+  ],
+  [
+   "rl:c_td3",
+   "TD3 시드 0"
+  ],
+  [
+   "rl:c_td3_s1",
+   "TD3 시드 1"
+  ],
+  [
+   "rl:c_td3_s2",
+   "TD3 시드 2"
+  ],
+  [
+   "rl:c_td3_nograd",
+   "TD3 행동 기울기 없음"
+  ],
+  [
+   "rl:c_ddpg",
+   "DDPG 시드 0"
+  ],
+  [
+   "rl:c_ddpg_s1",
+   "DDPG 시드 1"
+  ],
+  [
+   "rl:c_ddpg_s2",
+   "DDPG 시드 2"
+  ],
+  [
+   "rl:c_ddpg_nograd",
+   "DDPG 행동 기울기 없음"
   ]
  ],
  "abl": [
   [
-   "rl:abl_full",
-   "v2 전체 (기준)"
+   "rl:c_ppo",
+   "전체 (기준, 시드 0)"
   ],
   [
-   "rl:abl_nograd",
+   "rl:c_ppo_s1",
+   "전체, 시드 1"
+  ],
+  [
+   "rl:c_ppo_s2",
+   "전체, 시드 2"
+  ],
+  [
+   "rl:c_ppo_nograd",
    "− 행동 기울기 관측"
   ],
   [
-   "rl:abl_norewscale",
+   "rl:a_rew1",
    "− 보상 ×10"
   ],
   [
-   "rl:abl_smalldata",
+   "rl:a_sac_rew1",
+   "SAC, − 보상 ×10 (기준 = SAC 시드 0)"
+  ],
+  [
+   "rl:a_smalldata",
    "− 데이터(2,400창)"
   ],
   [
-   "rl:abl_sparse",
+   "rl:a_sparse",
    "희소 보상"
   ],
   [
-   "rl:abl_notrust",
+   "rl:a_notrust",
    "− 신뢰 영역 벌점"
   ],
   [
-   "rl:abl_nophys",
+   "rl:a_nophys",
    "− 물리 계층"
   ],
   [
-   "rl:abl_nooppr",
+   "rl:a_nooppr",
    "− 상대 다양화"
   ],
   [
-   "rl:abl_instnone",
+   "rl:a_instnone",
    "지시 없이 학습"
   ],
   [
-   "rl:abl_laminst2",
+   "rl:a_laminst2",
    "지시 가중 ×4"
   ]
  ],
@@ -155,7 +199,7 @@
    "기울기 규칙"
   ],
   [
-   "rl:v4_ppo",
+   "rl:c_ppo",
    "RL (후보 1개)"
   ],
   [
@@ -163,29 +207,29 @@
    "기울기 규칙 + 선택"
   ],
   [
-   "rl+select8:v4_ppo",
+   "rl+select8:c_ppo",
    "RL + 선택(후보 8)"
   ]
  ],
  "meters": [
   [
-   "rl:v4_ppo",
+   "rl:c_ppo",
    "RL 지시 없음"
   ],
   [
-   "rl:v4_ppo@rally",
+   "rl:c_ppo@rally",
    "RL @rally"
   ],
   [
-   "rl:v4_ppo@range",
+   "rl:c_ppo@range",
    "RL @range"
   ],
   [
-   "rl:v4_ppo@front",
+   "rl:c_ppo@front",
    "RL @front"
   ],
   [
-   "rl:v4_ppo@adc_back",
+   "rl:c_ppo@adc_back",
    "RL @adc_back"
   ],
   [

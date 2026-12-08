@@ -28,7 +28,7 @@ def main():
     ap.add_argument("--bs", type=int, default=4)
     ap.add_argument("--meters", nargs="*", default=None, help="method tags to measure with the independent meters")
     ap.add_argument("--no-react", action="store_true")
-    ap.add_argument("--cache", default=str(C.CACHE / "test.npz"))
+    ap.add_argument("--cache", default=str(C.TEST))
     a = ap.parse_args()
     d = Path(a.eval_dir)
     dev = torch.device("cuda:0")

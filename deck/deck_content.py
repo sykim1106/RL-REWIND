@@ -7,7 +7,7 @@ runs/eval/course_results.json (source: workspace/runs/eval/test_main/*.json, *.n
 Hub limits: <= 9 bullets per text slide, <= 8 table rows, <= 6 columns. Body lines end in nominal forms (개조식).
 """
 
-TITLE = "강화학습으로 팀 교전 포지셔닝 추천하기: 리그 오브 레전드를 사례 분석으로"
+TITLE = "강화학습으로 팀 교전 포지셔닝 추천: 리그 오브 레전드를 사례 분석으로"
 SUBTITLE = ""  # no cover subtitle
 # Cover only: a line break after ":" (deck.css .cover-title keeps typed line breaks, white-space: pre-line).
 COVER_TITLE = TITLE.replace(": ", ":\n", 1)

@@ -1,4 +1,4 @@
-# RL-REWIND: 강화학습으로 팀 교전 포지셔닝 추천하기
+# RL-REWIND: 강화학습으로 팀 교전 포지셔닝 추천
 
 League of Legends를 사례 분석으로 한 강화학습 텀프로젝트입니다.
 REWIND가 만든 diffusion 동선 후보를 출발점으로 두고, 아군 다섯 명의 위치를 1.28초마다 조금씩 고치는 정책(residual policy)을 강화학습으로 학습합니다.

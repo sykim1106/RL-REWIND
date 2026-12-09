@@ -57,19 +57,8 @@ SLIDES = [
            "리플레이 분석은 '무슨 일이 있었나'를 보여 주고, REWIND는 '어떻게 움직였어야 했나'를 동선으로 제시함",
            "REWIND: Team Trajectory Generation and Risk-Aware Recommendation for Teamfights in League of Legends (본인 연구)"),
 
-    text("문제와 목표", [
-        ("배경", [
-            b("최근 0.1초 단위 교전 데이터가 Hugging Face에 추가 공개됨 → 본인 연구 REWIND에 강화학습을 추가 적용"),
-        ]),
-        ("REWIND의 한계", [
-            b("생성한 후보 중에서 고르기만 함 → 후보에 없는 미세 조정(150 u 후퇴, 2초 늦은 진입)은 불가"),
-            b("더 좋은 동선을 찾으려면 후보 수 K를 늘려야 함 → 비용도 K에 비례 (후보당 약 70 ms)"),
-        ]),
-        ("목표", [
-            b("REWIND 후보 1개를 base로 두고, 아군 5명의 위치를 1.28초마다 고치는 residual policy를 RL로 학습"),
-            b("진행 순서: ① 환경 구성 → ② 알고리즘 적용 → ③ 성능·결과 분석"),
-        ]),
-    ]),
+    figure("문제와 목표", FIG + "goal.png", "",
+           "TFGN = REWIND의 사망 위험 예측 모델. 생성 구간 = REWIND가 만드는 동선 80프레임 (첫 사망 전후)"),
 
     figure("① 환경 구성: MDP와 Gymnasium 환경", FIG + "mdp.png", "",
            "직접 만든 Custom Environment: TeamfightRefineEnv(gymnasium.Env, check_env 통과) + GPU 병렬 VecEnv(환경 256개). "

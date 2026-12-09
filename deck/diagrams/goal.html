@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>문제와 목표</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .left { position: absolute; left: 24px; top: 18px; width: 1150px; }
+  .left h4 { font-family: "Paperlogy", sans-serif; font-weight: 700; font-size: 38px; color: var(--ink); margin: 34px 0 12px; }
+  .left h4:first-child { margin-top: 0; }
+  .left ul { list-style: none; }
+  .left li { font-size: 33px; line-height: 1.5; padding-left: 30px; position: relative; margin-bottom: 6px; }
+  .left li::before { content: "•"; position: absolute; left: 4px; }
+  .left b { font-weight: 800; color: #000; }
+  .left .why { font-size: 28px; color: var(--muted); }
+  .right { position: absolute; left: 1214px; top: 18px; width: 666px; border: 3px solid var(--brand-dark);
+    border-radius: 18px; background: #f3f8fc; padding: 30px 34px; }
+  .right h3 { font-family: "Paperlogy", sans-serif; font-weight: 700; font-size: 36px; color: var(--brand-dark); margin-bottom: 26px; }
+  .eq { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 22px 18px; text-align: center;
+    font-size: 36px; font-weight: 700; line-height: 1.55; }
+  .eq .op { color: var(--brand-dark); padding: 0 6px; }
+  .def { font-size: 29px; line-height: 1.5; margin-top: 22px; }
+  .def li { list-style: none; padding-left: 26px; position: relative; margin-bottom: 8px; }
+  .def li::before { content: "•"; position: absolute; left: 4px; }
+  .def .k { font-weight: 700; }
+</style></head>
+<body><div class="stage">
+  <div class="left">
+    <h4>배경</h4>
+    <ul><li>최근 0.1초 단위 교전 데이터가 Hugging Face에 추가 공개됨 → 본인 연구 REWIND에 강화학습을 추가 적용</li></ul>
+    <h4>REWIND의 한계</h4>
+    <ul>
+      <li>생성한 후보 중에서 고르기만 함 → <b>후보에 없는 미세 조정은 불가</b><br><span class="why">(예: 150 u 후퇴, 2초 늦은 진입)</span></li>
+      <li>더 좋은 동선을 찾으려면 후보 수 K를 늘려야 함 → 비용도 K에 비례 (후보당 약 70 ms)</li>
+    </ul>
+    <h4>목표</h4>
+    <ul>
+      <li>REWIND 후보 1개를 base로 두고, 아군 5명의 위치를 1.28초<span class="why">(REWIND 동선 10프레임 = 생성 구간 10.24초를 8단계로 나눈 길이)</span>마다 고치는 residual policy를 RL로 학습</li>
+    </ul>
+  </div>
+  <div class="right">
+    <h3>Utility (교전 점수)</h3>
+    <div class="eq">U <span class="op">=</span> 상대 기대 사망 수<br><span class="op">−</span> 아군 기대 사망 수</div>
+    <ul class="def">
+      <li><span class="k">기대 사망 수</span> = 팀 5명의 사망 확률 합<br>(사망 확률은 TFGN이 예측)</li>
+      <li><span class="k">단위</span> = 명 (클수록 아군에 유리)</li>
+      <li><span class="k">RL의 목표</span> = base 후보보다 U를 높이는 것</li>
+    </ul>
+  </div>
+</div></body></html>

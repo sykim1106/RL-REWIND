@@ -35,7 +35,7 @@
   </svg>
   <div class="lab" style="left:952px; top:78px;"><span class="tag t-action">Action a<sub>t</sub></span>아군 5명의 위치 수정 (10차원)</div>
   <div class="lab" style="left:952px; top:152px;"><span class="tag t-state">State s<sub>t+1</sub></span>교전 상황 + action gradient (182차원)</div>
-  <div class="lab" style="left:952px; top:226px;"><span class="tag t-reward">Reward r<sub>t+1</sub></span>U 증가 − 이탈 벌점 − 지시 위반</div>
+  <div class="lab" style="left:952px; top:226px;"><span class="tag t-reward">Reward r<sub>t+1</sub></span>U 증가 − 이동 penalty − 지시 위반</div>
 
   <div class="cards">
     <div class="card"><span class="tag t-state">State · 182차원</span>
@@ -43,11 +43,11 @@
     <div class="card"><span class="tag t-action">Action · 10차원</span>
       <ul><li>아군 5명 위치 수정량 (Δx, Δy), −1~1 정규화</li><li>1.28초마다 base 대비 최대 150 u 이동</li><li>0 → base 그대로</li></ul></div>
     <div class="card"><span class="tag t-reward">Reward</span>
-      <ul><li>+ 매 step U 증가분 (potential-based)</li><li>− base 이탈 거리 벌점 (trust-region)</li><li>− 코치 지시 위반 증가분 벌점</li></ul></div>
+      <ul><li>+ 매 step U 증가분 (potential-based)</li><li>− 이동 penalty (base에서 멀어진 거리)</li><li>− 코치 지시 위반 증가분 penalty</li></ul></div>
     <div class="card"><span class="tag t-trans">Transition</span>
       <ul><li>벽 안 위치 → 벽 밖으로 밀어냄</li><li>이동 속도 초과 → 보정 (motion planner)</li><li>상대 → 다른 후보의 동선 재생</li></ul></div>
     <div class="card"><span class="tag t-term">Termination</span>
-      <ul><li>교전 첫 사망 발생 → 종료</li><li>1.28초 단위, 4–8 step</li></ul></div>
+      <ul><li>교전 첫 사망 발생 → 종료</li><li>1.28초 단위, 4 ~ 8 step</li></ul></div>
     <div class="card"><span class="tag t-impl">학습 환경</span>
       <ul><li>Gymnasium 인터페이스로 환경 구현</li><li>GPU에서 환경 256개 병렬 실행</li><li>Stable-Baselines3 학습 → TensorBoard 기록</li></ul></div>
   </div>

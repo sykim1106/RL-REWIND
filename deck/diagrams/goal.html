@@ -37,9 +37,9 @@
   </div>
   <div class="right">
     <h3>Utility (교전 점수)</h3>
-    <div class="eq">U <span class="op">=</span> 상대 기대 사망 수<br><span class="op">−</span> 아군 기대 사망 수</div>
+    <div class="eq">U <span class="op">=</span> 아군의 기대 처치 인원<br><span class="op">−</span> 상대의 기대 처치 인원</div>
     <ul class="def">
-      <li><span class="k">기대 사망 수</span> = 팀 5명의 사망 확률 합<br>(사망 확률은 TFGN이 예측)</li>
+      <li><span class="k">아군의 기대 처치 인원</span> = 상대 5명이 처치될 확률의 합 (상대 쪽도 같은 방식, 확률은 TFGN이 예측)</li>
       <li><span class="k">단위</span> = 명 (클수록 아군에 유리)</li>
       <li><span class="k">RL의 목표</span> = base 후보보다 U를 높이는 것</li>
     </ul>

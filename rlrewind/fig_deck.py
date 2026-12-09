@@ -130,7 +130,7 @@ def gif(wins, prefix="traj_anim", fps=10, step=1):
     for n, w in enumerate(wins, 1):
         T, mem, lo, hi = _view(c, P, w)
         team = c["team10"][w]; base = c["pos_base"][w, 0]
-        fig, axes = plt.subplots(1, 4, figsize=(16, 4.6), dpi=100)
+        fig, axes = plt.subplots(1, 4, figsize=(16, 5.1), dpi=100)
         trails, heads, btrails = {}, {}, {}
         for k, m in enumerate(METHODS):
             ax = axes[k]
@@ -138,7 +138,9 @@ def gif(wins, prefix="traj_anim", fps=10, step=1):
             ax.imshow(sub, extent=ext, origin="upper", interpolation="antialiased")
             ax.set_xlim(lo[0], hi[0]); ax.set_ylim(lo[1], hi[1]); ax.set_xticks([]); ax.set_yticks([])
             ax.set_title(LABELS[k], fontproperties=fm.FontProperties(fname=KO_B, size=20), pad=7)
-            _ulabel(ax, Uh[m][w], 14)
+            # U of each method written under its own panel, so the numbers line up with the four maps
+            ax.text(0.5, -0.03, f"U = {Uh[m][w]:+.2f}", transform=ax.transAxes, ha="center", va="top",
+                    fontproperties=fm.FontProperties(fname=KO_B, size=19))
             for u in range(10):
                 col = BLUE if team[u] == 100 else RED
                 a = 1.0 if mem[u] else 0.35
@@ -146,12 +148,12 @@ def gif(wins, prefix="traj_anim", fps=10, step=1):
                     btrails[k, u], = ax.plot([], [], color="white", lw=1.3, ls=(0, (2, 2)), alpha=0.85 * a)
                 trails[k, u], = ax.plot([], [], color=col, lw=2.2, alpha=a, path_effects=stroke if mem[u] else None)
                 heads[k, u], = ax.plot([], [], "o", color=col, ms=9, mec="black", mew=1.0, alpha=a)
-        clock = fig.text(0.5, 0.115, "", ha="center", fontproperties=fm.FontProperties(fname=KO_B, size=15))
+        clock = fig.text(0.5, 0.105, "", ha="center", fontproperties=fm.FontProperties(fname=KO_B, size=15))
         fig.legend(handles=_legend_handles()[:3] + [Line2D([], [], color="#555555", lw=0, marker="o", ms=10, mec="black",
                                                            label="현재 위치")],
                    loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.0),
                    prop=fm.FontProperties(fname=KO, size=15), handlelength=2.4, columnspacing=2.0)
-        fig.tight_layout(rect=(0, 0.16, 1, 1), w_pad=0.6)
+        fig.tight_layout(rect=(0, 0.21, 1, 1), w_pad=0.6)
         frames = list(range(1, T + 1, step)) + [T] * int(fps * 1.5)      # hold the last frame 1.5 s
 
         def draw(t):

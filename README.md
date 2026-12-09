@@ -40,20 +40,20 @@ U = 상대 기대 사망 수 − 아군 기대 사망 수 (TFGN 예측).
 
 | Reward 설계 | 이유 | 확인 (500k step, 해당 요소만 바꿈) |
 |---|---|---|
-| 매 step의 U 증가분 (shaping) | 끝에서 한 번만 주면 어느 행동이 좋았는지 알기 어려움 | 끝에서 한 번만 지급 → 최종 이득은 같고, dev 이득 0.25 도달이 100k → 175k step으로 늦어짐 |
-| 크기 ×10 | step당 변화가 기대 사망 0.005명 수준 → 탐색 noise에 묻힘 | ×1 → 최종 이득은 같고, SAC의 dev 이득 0.25 도달이 125k → 250k step으로 늦어짐 |
+| 매 step의 U 증가분 (shaping) | 끝에서 한 번만 주면 어느 행동이 좋았는지 알기 어려움 | 끝에서 한 번만 지급 → 최종 이득은 같고, val 이득 0.25 도달이 100k → 175k step으로 늦어짐 |
+| 크기 ×10 | step당 변화가 기대 사망 0.005명 수준 → 탐색 noise에 묻힘 | ×1 → 최종 이득은 같고, SAC의 val 이득 0.25 도달이 125k → 250k step으로 늦어짐 |
 | 이동 penalty λ_trust 0.02 | REWIND 후보에서 멀어지면 TFGN 예측 신뢰 하락 | 제거 → 이득과 평균 이동(213 u) 모두 변화 없음 (이 크기에서는 효과 미확인) |
-| 학습용 TFGN seed 42·1, 채점용 seed 2 | reward 모델의 빈틈만 파고드는지 확인 | seed 2로 채점해도 이득의 90 % 유지 (학습 없는 방법도 85–91 %) |
+| 학습용 TFGN seed 42·1, 채점용 seed 2 | reward 모델의 빈틈만 파고드는지 확인 | seed 2로 채점해도 이득의 90 % 유지 (학습 없는 방법도 85 ~ 91 %) |
 
 ### 데이터 분리
 
 | 묶음 | 교전 수 | 경기 수 | 쓰임 |
 |---|---|---|---|
 | 학습 | 10,400 | 2,802 | 정책 학습 |
-| dev | 200 | 148 | 25k step마다 평가, checkpoint 선택 |
+| val (코드·파일 이름은 dev) | 200 | 148 | 25k step마다 평가, checkpoint 선택 |
 | test | 500 | 500 | 최종 채점 (개발 중 쓰지 않음) |
 
-세 묶음은 경기가 겹치지 않습니다. 2026-12-08 점검에서 예전 dev가 학습과 같은 경기를 공유했고 예전 test의 수치를 보며 설계를 정한 것을 확인해, dev와 test를 새로 뽑고 전부 다시 학습했습니다. 아래 수치는 모두 새 절차의 결과입니다. 예전 결과는 개발 기록으로 남겼습니다 ([`docs/05_report/report.md`](docs/05_report/report.md) 부록 A, `runs_v1/`).
+세 묶음은 경기가 겹치지 않습니다. 2026-12-08 점검에서 예전 val이 학습과 같은 경기를 공유했고 예전 test의 수치를 보며 설계를 정한 것을 확인해, val과 test를 새로 뽑고 전부 다시 학습했습니다. 아래 수치는 모두 새 절차의 결과입니다. 예전 결과는 개발 기록으로 남겼습니다 ([`docs/05_report/report.md`](docs/05_report/report.md) 부록 A, `runs_v1/`).
 
 ## 2. 강화학습 알고리즘 적용
 
@@ -77,7 +77,7 @@ U = 상대 기대 사망 수 − 아군 기대 사망 수 (TFGN 예측).
 
 ![학습 곡선](site/figs/course_algos.png)
 
-선은 학습 시드 3개의 평균, 띠는 시드 최소–최대입니다. 보상 합계와 성공률은 다섯 알고리즘 모두 오른 뒤 수렴합니다. 같은 step 수에서는 TD3와 DDPG가 가장 빨리 오르고 A2C가 가장 느립니다 (gradient update 횟수가 다릅니다). 에피소드 길이는 교전의 첫 사망 시점까지라 데이터가 정하고, 정책이 바꿀 수 없어 학습 내내 5.7 step으로 일정합니다. (a)·(b)·(c)는 학습 중 교전(최근 2,000개 평균), (d)는 학습과 다른 경기의 dev 교전 200개입니다.
+선은 학습 시드 3개의 평균, 띠는 시드 최소 ~ 최대입니다. 보상 합계와 성공률은 다섯 알고리즘 모두 오른 뒤 수렴합니다. 같은 step 수에서는 TD3와 DDPG가 가장 빨리 오르고 A2C가 가장 느립니다 (gradient update 횟수가 다릅니다). 에피소드 길이는 교전의 첫 사망 시점까지라 데이터가 정하고, 정책이 바꿀 수 없어 학습 내내 5.7 step으로 일정합니다. (a)·(b)·(c)는 학습 중 교전(최근 2,000개 평균), (d)는 학습과 다른 경기의 val 교전 200개입니다.
 
 ### 3.2 알고리즘 비교 (test 교전 500개, 학습 시드 3개)
 
@@ -112,7 +112,7 @@ U = 상대 기대 사망 수 − 아군 기대 사망 수 (TFGN 예측).
 
 ![관측 설계](site/figs/course_obs.png)
 
-action gradient는 'Utility가 오르는 방향'을 TFGN 미분으로 계산한 값입니다. 다른 조건은 그대로 두고 이 값만 관측에서 빼면(a) 다섯 알고리즘 모두 dev ΔU가 0.07–0.11에 머물고, 넣으면(b) 모두 0.26–0.29로 오릅니다. test 이득은 없음 +0.06–0.10, 있음 +0.23–0.27입니다.
+action gradient는 'Utility가 오르는 방향'을 TFGN 미분으로 계산한 값입니다. 다른 조건은 그대로 두고 이 값만 관측에서 빼면(a) 다섯 알고리즘 모두 val ΔU가 0.07 ~ 0.11에 머물고, 넣으면(b) 모두 0.26 ~ 0.29로 오릅니다. test 이득은 없음 +0.06 ~ +0.10, 있음 +0.23 ~ +0.27입니다.
 
 | 뺀 것 (PPO 500k, 시드 0, 이득 +0.258 대비) | test 이득 차이 [95 % CI] | 변화율 | 다른 효과 |
 |---|---|---|---|
@@ -168,7 +168,7 @@ action gradient는 'Utility가 오르는 방향'을 TFGN 미분으로 계산한 
 
 - 공개 데이터: [maknee/league-of-legends-decoded-replay-packets](https://huggingface.co/datasets/maknee/league-of-legends-decoded-replay-packets) (Hugging Face, Apache 2.0)
 - 이 레포에는 데이터, 교전 텐서, 에피소드 캐시, 모델 체크포인트를 넣지 않았습니다 (Riot 정책상 리플레이 파생 데이터 재배포를 하지 않음).
-- 실험 규모: 277,767경기에서 뽑은 교전, 학습 교전 10,400개(2,802경기), dev 200개(148경기), test 500개(500경기). 세 묶음은 경기가 겹치지 않음.
+- 실험 규모: 277,767경기에서 뽑은 교전, 학습 교전 10,400개(2,802경기), val 200개(148경기), test 500개(500경기). 세 묶음은 경기가 겹치지 않음.
 
 ## 5. 설치와 실행
 
@@ -188,7 +188,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd rlrewind
 # 에피소드 캐시 (확산 후보 + 채점 입력). pool_all = pool + pool2 를 합친 학습 교전 10,400개
 python -B build_cache.py --set pool  --n 2400 --K 8  --out ../cache/pool.npz
-python -B build_cache.py --set dev2  --n 200  --K 8  --out ../cache/dev_clean.npz   # 학습과 경기가 겹치지 않는 dev
+python -B build_cache.py --set dev2  --n 200  --K 8  --out ../cache/dev_clean.npz   # 학습과 경기가 겹치지 않는 val
 python -B build_cache.py --set test2 --n 500  --K 32 --out ../cache/test2.npz --seed 1   # 개발 중 쓰지 않은 test
 # 실험 33개 (알고리즘 5종 × 시드 3, action gradient 없는 실행 5, PPO 하이퍼파라미터 4, ablation 9), GPU 슬롯 지정
 python -B runner.py ../jobs/jobs_final.txt --slots 0 0 1
@@ -209,8 +209,8 @@ python -m tensorboard.main --logdir ../runs
 |---|---|
 | `rlrewind/` | `env.py`(gymnasium Env + SB3 VecEnv), `scorer.py`(배치 TFGN 채점), `build_cache.py`, `train.py`, `runner.py`(GPU 작업 큐), `evaluate.py`, `final_pipeline.sh`(평가 순서), `fig_course.py`(학습 곡선·알고리즘 표), `react.py`(상대 반응 재생성), `paired.py`, `final_tables.py`, `fig.py`, `fig_deck.py`, `build_site.py`, `_test_*.py` |
 | `docs/` | 01 research → 02 spec → 03 plan → 04 analysis → 05 report → 06 future works |
-| `runs/` | 최종 절차의 실행 33개: `run.json`(설정), `dev_log.jsonl`(dev 학습 곡선), 알고리즘 시드 0과 PPO 하이퍼파라미터 실행의 `tb/`(TensorBoard: `python -m tensorboard.main --logdir runs`), `eval/*/` 평가 요약 JSON, `eval/course_results.json`(알고리즘 표) |
-| `runs_v1/` | 예전 절차(예전 dev·test)의 실행 기록. 개발 과정 기록용 |
+| `runs/` | 최종 절차의 실행 33개: `run.json`(설정), `dev_log.jsonl`(val 학습 곡선), 알고리즘 시드 0과 PPO 하이퍼파라미터 실행의 `tb/`(TensorBoard: `python -m tensorboard.main --logdir runs`), `eval/*/` 평가 요약 JSON, `eval/course_results.json`(알고리즘 표) |
+| `runs_v1/` | 예전 절차(예전 val·test)의 실행 기록. 개발 과정 기록용 |
 | `jobs/` | 실험 목록 (`jobs_final.txt` = 최종 실험 33개, `v1/` = 예전 절차의 목록) |
 | `site/` | 프로젝트 페이지와 그림 |
 | `deck/` | 발표 자료 원본(`deck_content.py`), 다이어그램 HTML(`diagrams/`), Deep Review 등록 스크립트 |

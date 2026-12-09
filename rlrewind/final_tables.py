@@ -163,8 +163,8 @@ def main():
     cfg = {"main": main, "mainsel": mainsel, "main_rows": main_rows, "sel_rows": sel_rows,
            "main_note": "U = 보상에 쓰지 않은 TFGN 시드 2로 다시 계산한 기대 사망 수 차이(상대 − 아군), 기준 후보 대비. 상대 동선은 기준 후보의 것으로 고정",
            "sel_note": "RL+선택: 후보 8개 각각에 정책을 적용한 뒤 보상 시드로 하나를 고름. 생성 비용은 best-of-32의 1/4",
-           "algo_rows": algo_rows, "algo_note": "500k step, 환경 256개, 같은 관측과 reward. 학습 시드 0·1·2. test = 개발에 쓰지 않은 교전 500개(TFGN 시드 2로 채점). 행동 기울기 없음 = 그 관측만 뺀 시드 0 실행. dev ΔU 는 보상 시드 기준",
-           "abl_rows": abl_rows, "abl_note": "모두 500k step, 같은 dev·test. 한 요소만 뺀 실행(시드 0). 시드만 바꾼 두 행이 실행 간 편차의 크기를 보여 줌. 보상−보고 차 = 보상 시드 U − 시드 2 U",
+           "algo_rows": algo_rows, "algo_note": "500k step, 환경 256개, 같은 관측과 reward. 학습 시드 0·1·2. test = 개발에 쓰지 않은 교전 500개(TFGN 시드 2로 채점). 행동 기울기 없음 = 그 관측만 뺀 시드 0 실행. val ΔU 는 보상 시드 기준",
+           "abl_rows": abl_rows, "abl_note": "모두 500k step, 같은 val·test. 한 요소만 뺀 실행(시드 0). 시드만 바꾼 두 행이 실행 간 편차의 크기를 보여 줌. 보상−보고 차 = 보상 시드 U − 시드 2 U",
            "react_rows": react_rows, "react_note": "test 앞 300창, 상대를 시간 인과 생성기로 8번 다시 생성(U 는 관측 경기 대비)",
            "meter_rows": meter_rows, "seed_rows": seed_rows, "inst_rows": inst_rows, "opp_rows": opp_rows,
            "inst_note": "PPO 500k. 칸 = 지시를 줬을 때 독립 측정기 준수율 변화 / U_held 변화",
@@ -178,7 +178,7 @@ def main():
                  "meters": [[main, "RL 지시 없음"]] + [[f"{main}@{n}", f"RL @{n}"] for n in ["rally", "range", "front", "adc_back"]] + [["base", "Base"]]}
     json.dump(site_rows, open(C.WS / "rlrewind" / "site_rows.json", "w"), ensure_ascii=False, indent=1)
     # ---- markdown tables for the report
-    md = ["# 표 (자동 생성: rlrewind/final_tables.py)\n", "평가 절차(2026-12-08 이후): test = 개발에 쓰지 않은 교전 500개(`cache/test2.npz`), dev = 학습과 경기가 겹치지 않는 교전 200개(`cache/dev_clean.npz`). 이전 절차의 표는 `tables_v1.md`.\n"]
+    md = ["# 표 (자동 생성: rlrewind/final_tables.py)\n", "평가 절차(2026-12-08 이후): test = 개발에 쓰지 않은 교전 500개(`cache/test2.npz`), val = 학습과 경기가 겹치지 않는 교전 200개(`cache/dev_clean.npz`). 이전 절차의 표는 `tables_v1.md`.\n"]
     md.append("## 주 비교 (test 500창, U_held − Base, 95% CI)\n\n| 방법 | U_held − Base | U_rew − Base | U_indep − Base | 이동 u | 벽 % | ms/창 |\n|---|---|---|---|---|---|---|")
     for m in methods:
         s = S[m]
@@ -193,7 +193,7 @@ def main():
     md += ["| " + " | ".join(r) + " |" for r in opp_rows]
     md.append("\n## 주 모델 시드\n\n| 시드 | U − Base | U − best-of-8 | U − 기울기 규칙 |\n|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in seed_rows]
-    md.append("\n## 알고리즘 (학습 시드 3개)\n\n| 알고리즘 | test U − Base (시드 0 / 1 / 2) | 시드 평균 | 시드 표준편차 | 행동 기울기 없음 (시드 0) | dev 최고 (시드 0) |\n|---|---|---|---|---|---|")
+    md.append("\n## 알고리즘 (학습 시드 3개)\n\n| 알고리즘 | test U − Base (시드 0 / 1 / 2) | 시드 평균 | 시드 표준편차 | 행동 기울기 없음 (시드 0) | val 최고 (시드 0) |\n|---|---|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in algo_rows]
     md.append("\n## 절제 (500k step)\n\n| 설정 | test U − Base | 기준 대비 차 | 보상−보고 | 이동 u | 벽 |\n|---|---|---|---|---|---|")
     md += ["| " + " | ".join(r) + " |" for r in abl_rows]

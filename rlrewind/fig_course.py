@@ -112,14 +112,14 @@ def _mean_band(runs, tag, sm, scale):
 
 def _plot(ax, groups, tag, sm=True, scale=1.0):
     """groups: [(label, [run names of the seeds])]."""
-    for (name, runs), col, mk in zip(groups, COLORS, MARKS):
+    for i, ((name, runs), col, mk) in enumerate(zip(groups, COLORS, MARKS)):
         r = _mean_band(runs, tag, sm, scale)
         if r is None:
             continue
         m, lo, hi = r
         if len(runs) > 1:
             ax.fill_between(GRID, lo, hi, color=col, alpha=0.16, lw=0, zorder=2)
-        ax.plot(GRID, m, color=col, lw=2.0, marker=mk, ms=7, mec="white", mew=0.8, markevery=5, label=name, zorder=3)
+        ax.plot(GRID, m, color=col, lw=2.0, marker=mk, ms=7, mec="white", mew=0.8, markevery=(i, 5), label=name, zorder=3)
 
 
 def _dev_ref(ax, label=True):
@@ -136,6 +136,16 @@ def _dev_ref(ax, label=True):
                 ax.text(0.012, v + (0.003 if va == "bottom" else -0.004), f"{lab} {v:+.3f}", fontsize=12.5, color="#444444", va=va, ha="left")
 
 
+def _legend(fig, h, lab, extra, fs, y):
+    """Series legend plus the non-series marks (seed band, reference lines) so every mark on the figure is named."""
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    for kind, text in extra:
+        h.append(Patch(color="#888888", alpha=0.3, lw=0) if kind == "band" else Line2D([], [], color="#666666", lw=1.2, ls="--"))
+        lab.append(text)
+    fig.legend(h, lab, loc="lower center", ncol=len(lab), frameon=False, fontsize=fs, bbox_to_anchor=(0.5, y), handlelength=2.6, columnspacing=1.6)
+
+
 def algos(out="course_algos.png"):
     G = [(name, seeds_of(a)) for a, name in ALGOS]
     fig, axes = plt.subplots(2, 2, figsize=(21, 9.6), dpi=200)
@@ -146,12 +156,12 @@ def algos(out="course_algos.png"):
     _plot(axes[1, 0], G, "episode/len")
     _style(axes[1, 0], "(c) 에피소드 길이", "step 수 (1 step = 1.28초)")
     axes[1, 0].set_ylim(4, 8)
-    axes[1, 0].text(0.5, 0.2, "길이 = 교전의 첫 사망 시점까지 (데이터가 정함)\n→ 정책이 바꿀 수 없어 학습 내내 일정",
+    axes[1, 0].text(0.5, 0.2, "다섯 알고리즘의 선이 5.7 step에서 겹침\n길이 = 교전의 첫 사망 시점까지 (데이터가 정함) → 정책이 바꿀 수 없음",
                     transform=axes[1, 0].transAxes, ha="center", va="center", fontsize=14, color="#444444")
     _plot(axes[1, 1], G, "dev/dU", sm=False)
     _style(axes[1, 1], "(d) Utility 이득 (dev 교전 200개)", "ΔU (기대 사망 수, 명)", "↑ 높을수록 좋음")
     h, lab = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=5, frameon=False, fontsize=15, bbox_to_anchor=(0.5, -0.005), handlelength=2.6)
+    _legend(fig, h, lab, [("band", "띠 = 시드 3개 최소–최대")], 15, -0.005)
     fig.tight_layout(rect=(0, 0.05, 1, 1), h_pad=2.2, w_pad=2.5)
     FIG.mkdir(parents=True, exist_ok=True); fig.savefig(FIG / out, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
     print(FIG / out)
@@ -167,7 +177,7 @@ def hparams(out="course_hparams.png"):
     _plot(axes[2], G, "dev/dU", sm=False)
     _style(axes[2], "(c) Utility 이득 (dev)", "ΔU (기대 사망 수, 명)", "↑ 높을수록 좋음")
     h, lab = axes[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=5, frameon=False, fontsize=14.5, bbox_to_anchor=(0.5, -0.01), handlelength=2.6)
+    _legend(fig, h, lab, [("band", "띠 = 기본 설정 시드 3개 최소–최대")], 13.5, -0.01)
     fig.tight_layout(rect=(0, 0.1, 1, 1), w_pad=2.5)
     fig.savefig(FIG / out, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
     print(FIG / out)
@@ -184,7 +194,7 @@ def obs(out="course_obs.png"):
         _dev_ref(ax, label=(i == 0)); ax.axhline(0, color="#999999", lw=0.9, zorder=1)
     axes[1].tick_params(labelleft=True)
     h, lab = axes[1].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=5, frameon=False, fontsize=15, bbox_to_anchor=(0.5, -0.01), handlelength=2.6)
+    _legend(fig, h, lab, [("band", "띠 = 시드 3개 최소–최대"), ("ref", "점선 = 학습 없는 방법 (위 Gradient rule, 아래 best-of-8)")], 14, -0.01)
     fig.tight_layout(rect=(0, 0.09, 1, 1), w_pad=2.5)
     fig.savefig(FIG / out, bbox_inches="tight", pad_inches=0.12); plt.close(fig)
     print(FIG / out)

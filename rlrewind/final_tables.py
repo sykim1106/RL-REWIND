@@ -89,7 +89,7 @@ def main():
     # ---- ablations
     abl = [("c_ppo", "전체 (기준, 시드 0)"), ("c_ppo_s1", "전체, 시드 1"), ("c_ppo_s2", "전체, 시드 2"),
            ("c_ppo_nograd", "− 행동 기울기 관측"), ("a_rew1", "− 보상 ×10"), ("a_sac_rew1", "SAC, − 보상 ×10 (기준 = SAC 시드 0)"),
-           ("a_smalldata", "− 데이터(2,400창)"), ("a_sparse", "희소 보상"), ("a_notrust", "− 신뢰 영역 벌점"),
+           ("a_smalldata", "− 데이터(2,400창)"), ("a_sparse", "희소 보상"), ("a_notrust", "− 이동 penalty"),
            ("a_nophys", "− 물리 계층"), ("a_nooppr", "− 상대 다양화"), ("a_instnone", "지시 없이 학습"), ("a_laminst2", "지시 가중 ×4")]
     abl_rows = []
     for r, label in abl:

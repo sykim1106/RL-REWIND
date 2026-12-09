@@ -158,7 +158,7 @@
   ],
   [
    "rl:a_notrust",
-   "− 신뢰 영역 벌점"
+   "− 이동 penalty"
   ],
   [
    "rl:a_nophys",

@@ -94,8 +94,8 @@ SLIDES = [
 
     text("② 알고리즘 적용: 알고리즘과 실험 설계", [
         ("알고리즘 5종 (Stable-Baselines3)", [
-            b("On-policy: PPO, A2C → 지금 정책으로 모은 경험만 사용"),
-            b("Off-policy: SAC, TD3, DDPG → 지난 경험을 replay buffer에 모아 다시 사용"),
+            b("On-policy (PPO, A2C): 지금 정책으로 모은 데이터로만 학습하고, 정책이 바뀌면 그 데이터는 버림"),
+            b("Off-policy (SAC, TD3, DDPG): 예전 정책의 데이터도 replay buffer에 쌓아 두고 다시 씀"),
             b("행동이 연속값(아군 5명의 x·y 이동량 10개)이라 연속 행동용 알고리즘만 선택 (DQN 제외)"),
         ]),
         ("비교 조건", [

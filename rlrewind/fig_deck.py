@@ -77,7 +77,7 @@ def _legend_handles(ko=True):
 
 
 def _ulabel(ax, val, fs):
-    ax.text(0.03, 0.965, f"U = {val:+.2f}", transform=ax.transAxes, va="top", fontsize=fs, color="white",
+    ax.text(0.03, 0.965, f"Utility {val:+.2f}명", transform=ax.transAxes, va="top", fontsize=fs, color="white",
             fontproperties=fm.FontProperties(fname=KO_B, size=fs), bbox=dict(facecolor="black", alpha=0.6, lw=0, pad=3))
 
 
@@ -139,7 +139,7 @@ def gif(wins, prefix="traj_anim", fps=10, step=1):
             ax.set_xlim(lo[0], hi[0]); ax.set_ylim(lo[1], hi[1]); ax.set_xticks([]); ax.set_yticks([])
             ax.set_title(LABELS[k], fontproperties=fm.FontProperties(fname=KO_B, size=20), pad=7)
             # U of each method written under its own panel, so the numbers line up with the four maps
-            ax.text(0.5, -0.03, f"U = {Uh[m][w]:+.2f}", transform=ax.transAxes, ha="center", va="top",
+            ax.text(0.5, -0.03, f"Utility {Uh[m][w]:+.2f}명", transform=ax.transAxes, ha="center", va="top",
                     fontproperties=fm.FontProperties(fname=KO_B, size=19))
             for u in range(10):
                 col = BLUE if team[u] == 100 else RED

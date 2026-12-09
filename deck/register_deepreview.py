@@ -54,6 +54,7 @@ def main():
     repaired, repairs = deck.repair_deck(normalized)
     for note in repairs:
         print("repair:", note)
+    repaired["page_numbers"] = True   # page number at the bottom centre (cover = 1); read by web/deck/render.js
     outline = deck.validate_outline(OUTLINE)
     row = db.get_deck(pid)
     if row is not None and row["deck"] is not None:
